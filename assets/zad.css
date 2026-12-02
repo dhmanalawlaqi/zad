@@ -1,0 +1,53 @@
+/* VOICE calm and respectful: a daily reading companion for an older reader
+   IDEA a bound book of two chapters a day: a page of سيرة and a page of فقه, with a small star motif from Islamic geometry
+   PICTURE the green header band stamped with a fine eight-point-star pattern, carrying the date in Gregorian and Hijri
+   COLOUR white paper, near-black ink, deep green lead, warm gold accent
+   TYPE Amiri display + Noto Naskh Arabic text, large (20px+) for easy reading
+   LAYOUT one centred reading column ~760px; on phones the same, with generous line height */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1412);--ink:light-dark(#16191a,#ecefee);--mute:light-dark(#596260,#a6b0ad);--rule:light-dark(#e2e6e4,#26302d);--soft:light-dark(#f3f6f4,#161d1b);--green:light-dark(#0f6b4f,#43b38c);--band:#0f6b4f;--gold:light-dark(#9a6f1e,#d9ad55);--fs:20px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/2 "Noto Naskh Arabic","IBM Plex Sans Arabic",serif;overflow-x:clip}
+h1,h2,h3{font-family:Amiri,"Noto Naskh Arabic",serif;line-height:1.35;margin:0}
+.band{background:var(--band);color:#fff;position:relative;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px);padding-bottom:26px}
+.band svg.pat{position:absolute;inset:0;width:100%;height:100%;opacity:.13;pointer-events:none}
+.col{max-width:760px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));position:relative}
+.brand{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:2.3rem}
+.brand .dates{font-size:.95rem;opacity:.95;line-height:1.7}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools a,.tools button{font:inherit;font-size:.8rem;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 14px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.tools button:hover,.tools a:hover{background:rgba(255,255,255,.25)}
+main{padding-block:22px 40px}
+.yday{border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:.9rem;line-height:1.9}
+.yday.warn{background:color-mix(in srgb,#c0392b 10%,var(--bg));border-inline-start:6px solid #c0392b}
+.yday.good{background:color-mix(in srgb,var(--green) 12%,var(--bg));border-inline-start:6px solid var(--green)}
+.yday a{color:var(--ink);font-weight:700}
+.chap{padding-block:18px 26px;border-bottom:1px solid var(--rule)}
+.kicker{display:inline-flex;align-items:center;gap:8px;color:var(--gold);font-weight:700;font-size:.85rem}
+.kicker svg{width:18px;height:18px}
+.chap>h2{font-size:2rem;color:var(--green);margin:4px 0 2px}
+.lqb{color:var(--mute);font-size:1rem;margin:0 0 14px}
+.chap h3{font-size:1.3rem;margin:22px 0 4px}
+p{margin:0 0 12px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;background:var(--soft);border-radius:12px;padding:14px 18px;margin:10px 0 16px;font-size:.92rem}
+.facts b{color:var(--green);white-space:nowrap}
+.ayah{font-family:Amiri,serif;font-size:1.2rem;color:var(--green)}
+blockquote{margin:12px 0;padding:12px 18px;background:var(--soft);border-inline-start:5px solid var(--gold);border-radius:8px}
+blockquote cite{display:block;font-style:normal;color:var(--mute);font-size:.82rem;margin-top:4px}
+.answer{background:color-mix(in srgb,var(--green) 9%,var(--bg));border:2px solid var(--green);border-radius:14px;padding:14px 18px;margin:12px 0 16px}
+.answer b.t{display:block;color:var(--green);font-size:.9rem}
+.q{font-family:Amiri,serif;font-size:1.45rem;line-height:1.6;margin:6px 0 4px}
+ol,ul{margin:0 0 12px;padding-inline-start:1.4em}
+li{margin-bottom:6px}
+.src{color:var(--mute);font-size:.8rem;border-top:1px dashed var(--rule);padding-top:10px;margin-top:16px}
+.note{font-size:.85rem;color:var(--mute)}
+.done{padding-block:22px 10px}
+.done h2{font-size:1.5rem;margin-bottom:10px}
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.check label{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:12px;padding:14px 16px;cursor:pointer;font-weight:700;min-height:56px}
+.check input{width:26px;height:26px;accent-color:var(--green)}
+footer{color:var(--mute);font-size:.8rem;padding-block:6px 40px}
+a{color:var(--green)}

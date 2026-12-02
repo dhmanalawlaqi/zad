@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f6b4f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>زاد</title>
+<style>body{margin:0;font:20px/1.8 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;background:#fff;color:#111}@media(prefers-color-scheme:dark){body{background:#0f1412;color:#ecefee}}a{color:#0f6b4f}</style>
+</head><body><p id="m">جاري فتح قراءة اليوم…</p>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+fetch('days.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{const all=L.map(x=>x.date).sort(),past=all.filter(x=>x<=t);location.replace('days/'+(past.length?past[past.length-1]:all[0])+'/');})
+.catch(()=>{document.getElementById('m').innerHTML='تعذر فتح قراءة اليوم. <a href="archive.html">افتحي الأرشيف</a>';});
+</script></body></html>

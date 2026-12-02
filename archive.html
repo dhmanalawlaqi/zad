@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f6b4f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<title>الأرشيف · زاد</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1412);--ink:light-dark(#16191a,#ecefee);--mute:light-dark(#596260,#a6b0ad);--soft:light-dark(#f3f6f4,#161d1b);--green:light-dark(#0f6b4f,#43b38c)}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.8 "Noto Naskh Arabic",serif}main{max-width:760px;margin:0 auto;padding:28px max(5vw,16px)}
+h1{font-family:Amiri,serif;font-size:42px;color:var(--green);margin:0}a{color:var(--green)}
+a.day{display:block;padding:14px 18px;margin:10px 0;border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none;border-inline-start:6px solid var(--green)}
+a.day b{display:block;font-size:18px}a.day span{color:var(--mute);font-size:17px}.soon{opacity:.5;pointer-events:none}</style>
+</head><body><main><h1>الأرشيف</h1><p style="color:var(--mute)">كل القراءات السابقة محفوظة هنا. <a href="./">قراءة اليوم ←</a></p><div id="list"></div></main>
+<script>
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const d=new Date(),t=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+fetch('days.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{L.sort((a,b)=>b.date.localeCompare(a.date));
+document.getElementById('list').innerHTML=L.map(x=>{const f=x.date>t;return `<a class="day${f?' soon':''}" href="days/${esc(x.date)}/"><b>${esc(new Date(x.date+'T12:00:00').toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'}))}</b><span>${f?'قريبًا · ':''}${esc(x.title)}</span></a>`}).join('');});
+</script></body></html>
