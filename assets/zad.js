@@ -29,10 +29,10 @@ window.Zad = (function () {
       let st = [], meta = null;
       try { st = JSON.parse(localStorage.getItem('zad-' + prev) || '[]'); meta = JSON.parse(localStorage.getItem('zad-meta-' + prev) || 'null'); } catch (e) {}
       const link = `../${prev}/`; let cls = 'warn', html;
-      if (!meta) html = `فاتتك قراءة أمس. <a href="${link}">اضغطي هنا لقراءتها</a>، ثم أكملي قراءة اليوم.`;
+      if (!meta) html = `لم تُفتح قراءة أمس بعد. <a href="${link}">الذهاب إلى قراءة أمس ←</a>`;
       else {
         const miss = meta.filter((m, i) => !st[i]);
-        if (!miss.length) { cls = 'good'; html = 'ما شاء الله، أتممتِ قراءة أمس كاملة. بارك الله فيك.'; }
+        if (!miss.length) { cls = 'good'; html = 'ما شاء الله، اكتملت قراءة أمس كلها. بارك الله فيكم.'; }
         else html = 'من قراءة أمس بقي: ' + miss.map(m => `<a href="${link}#${esc(m[0])}">${esc(m[1])}</a>`).join('، ') + '.';
       }
       const b = document.createElement('div'); b.className = 'yday ' + cls; b.innerHTML = html;
