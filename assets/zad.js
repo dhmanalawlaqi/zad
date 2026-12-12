@@ -1,5 +1,6 @@
 /* Shared behaviour for every day page of زاد. A day page calls Zad.init({date:'YYYY-MM-DD', items:[[id,label],...]}). */
 window.Zad = (function () {
+  const SW = new URL('../sw.js', document.currentScript.src).href;
   const $ = s => document.querySelector(s);
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const longDate = d => new Date(d + 'T12:00:00').toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -39,6 +40,6 @@ window.Zad = (function () {
       const m = $('main'); if (m) m.prepend(b);
     }).catch(() => {});
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../../sw.js', { scope: '../../' }).catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register(SW).catch(() => {});
   return { init, size };
 })();

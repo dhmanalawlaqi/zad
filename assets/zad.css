@@ -51,3 +51,6 @@ li{margin-bottom:6px}
 .check input{width:26px;height:26px;accent-color:var(--green)}
 footer{color:var(--mute);font-size:.8rem;padding-block:6px 40px}
 a{color:var(--green)}
+.tools a.secs{background:#fff;color:#0f6b4f;font-weight:700}
+.tools a.secs:hover{background:#e6f2ed}
+.tools [hidden]{display:none}

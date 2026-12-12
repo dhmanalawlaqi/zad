@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b4f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/zad.css?v=3">
+<title>الأقسام · زاد</title>
+<style>
+.card{display:block;padding:18px 20px;margin:14px 0;border-radius:14px;background:var(--soft);border-inline-start:8px solid var(--green);color:var(--ink);text-decoration:none}
+.card:hover{background:color-mix(in srgb,var(--green) 12%,var(--bg))}
+.card b{display:block;font:700 1.6rem/1.5 Amiri,serif;color:var(--green)}
+.card span{display:block;color:var(--mute);font-size:.9rem}
+.card em{display:inline-block;font-style:normal;font-weight:700;font-size:.8rem;margin-top:6px;padding:2px 14px;border-radius:999px;background:color-mix(in srgb,var(--gold) 20%,var(--bg))}
+.card em.ok{background:color-mix(in srgb,var(--green) 18%,var(--bg))}
+.go,.tick{display:block;width:100%;min-height:54px;padding:8px 16px;font:700 .95rem/1.7 "Noto Naskh Arabic",serif;color:var(--ink);background:var(--bg);border:2px solid var(--green);border-radius:12px;cursor:pointer}
+.go[hidden]{display:none}
+.go{background:color-mix(in srgb,var(--green) 12%,var(--bg))}
+.tick.on{background:color-mix(in srgb,var(--green) 16%,var(--bg))}
+.toc{margin:16px 0 0}
+.toc summary{cursor:pointer;font-weight:700;padding:8px 0}
+.toc button{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 8px;width:100%;text-align:start;font:400 .95rem/1.7 "Noto Naskh Arabic",serif;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--rule);padding:10px 4px;cursor:pointer}
+.toc button:hover{background:var(--soft)}
+.toc i{font-style:normal;color:var(--green);font-weight:700}
+.toc small{grid-column:2;color:var(--mute);font-size:.8rem}
+.item{margin-top:34px;border-top:3px solid var(--green);padding-top:10px}
+.item-h{display:flex;flex-wrap:wrap;gap:0 14px;justify-content:space-between;font-size:.85rem;color:var(--mute)}
+.item .chap{border:0;padding-bottom:10px}
+.item.wait .body{min-height:80vh}
+.fin{border-top:3px solid var(--green);margin:34px 0 20px;padding-top:16px}
+.others{display:flex;flex-wrap:wrap;gap:6px 22px}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="pat" aria-hidden="true"><defs><pattern id="star" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M28 6 34 18 48 14 42 28 48 42 34 38 28 50 22 38 8 42 14 28 8 14 22 18Z" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="28" cy="28" r="5" fill="none" stroke="#fff" stroke-width="1.2"/></pattern></defs><rect width="100%" height="100%" fill="url(#star)"/></svg>
+  <div class="col brand">
+    <h1 id="h">الأقسام</h1>
+    <div class="tools">
+      <button type="button" onclick="Zad.size(2)" aria-label="تكبير الخط">أ+</button>
+      <button type="button" onclick="Zad.size(-2)" aria-label="تصغير الخط">أ−</button>
+      <a href="./">قراءة اليوم</a>
+      <a href="sections.html" id="all" hidden>كل الأقسام</a>
+      <a href="archive.html">الأرشيف</a>
+    </div>
+  </div>
+</header>
+<main class="col" id="app"><p>جاري فتح الأقسام…</p></main>
+<script src="assets/zad.js?v=3"></script>
+<script>
+// One section = that chapter of every released day, oldest first. The text is taken from the day pages themselves,
+// so a correction made to a day shows here too. Titles for the list come from days.json ("سيرة · صحابي · حكم").
+const SEC = [
+  ['sira', 'السيرة النبوية', 'حلقات متتابعة من أول السيرة', () => 'قرأت حلقة السيرة النبوية'],
+  ['sahabi', 'سير الصحابة', 'سيرة صحابي أو صحابية كل يوم', t => 'قرأت سيرة ' + (t || 'الصحابي')],
+  ['fiqh', 'الأحكام', 'أحكام فقهية يُحتاج إليها كل يوم', () => 'قرأت حكم اليوم']
+];
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nice = d => new Date(d + 'T12:00:00').toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' });
+const n0 = new Date(), today = n0.getFullYear() + '-' + String(n0.getMonth() + 1).padStart(2, '0') + '-' + String(n0.getDate()).padStart(2, '0');
+const load = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+const isDone = (d, i) => !!load('zad-' + d)[i];
+const part = (x, i) => { const p = x.title.split(' · '); return p.length === 3 ? p[i] : ''; };
+
+fetch('days.json', { cache: 'no-store' }).then(r => r.json()).then(L => {
+  const days = L.filter(x => x.date <= today).sort((a, b) => a.date.localeCompare(b.date));
+  const i = SEC.findIndex(s => s[0] === new URLSearchParams(location.search).get('s'));
+  i < 0 ? home(days) : section(i, days);
+}).catch(() => { app.innerHTML = '<p>تعذّر فتح الأقسام. يُرجى التأكد من الاتصال ثم تحديث الصفحة.</p>'; });
+
+function home(days) {
+  const draw = () => {
+    app.innerHTML = '<p>في كل قسم جميع ما نُشر منه، متتابعًا من أوله، للقراءة المتواصلة.</p>' + SEC.map((s, i) => {
+      const left = days.filter(x => !isDone(x.date, i)).length;
+      return `<a class="card" href="?s=${s[0]}"><b>${s[1]}</b><span>${s[2]}</span><em class="${left ? '' : 'ok'}">${left ? `المتبقي ${left} من ${days.length}` : '✓ اكتملت القراءة'}</em></a>`;
+    }).join('');
+  };
+  draw(); addEventListener('pageshow', draw);
+}
+
+function section(i, days) {
+  const s = SEC[i];
+  document.title = s[1] + ' · زاد'; $('#h').textContent = s[1]; $('#all').hidden = false;
+  app.innerHTML = `<p>جميع ما نُشر من هذا القسم، من الأقدم إلى الأحدث. <span id="cnt"></span></p><button class="go" id="resume" type="button"></button>
+    <details class="toc"><summary>قائمة العناوين</summary><div id="toc"></div></details>
+    ${days.map(x => `<article class="item wait" id="d${x.date}" data-d="${x.date}"><div class="item-h"><span>${esc(nice(x.date))}</span><a href="days/${x.date}/">قراءة اليوم كاملة</a></div><div class="body"><p>جاري التحميل…</p></div><button class="tick" type="button"></button></article>`).join('')}
+    <div class="fin"><h2>هذا آخر ما نُشر</h2><p>يُضاف الجديد هنا تلقائيًا كل يوم بإذن الله.</p><p class="others">${SEC.filter(x => x !== s).map(x => `<a href="?s=${x[0]}">${x[1]} ←</a>`).join('')}</p></div>`;
+  const items = [...app.querySelectorAll('.item')];
+
+  const draw = () => {
+    const left = days.filter(x => !isDone(x.date, i)), r = $('#resume');
+    $('#cnt').textContent = `تمّت قراءة ${days.length - left.length} من ${days.length}.`;
+    r.hidden = !left.length || left.length === days.length;
+    if (left.length) { r.textContent = 'المتابعة من أول ما لم يُقرأ ↓'; r.onclick = () => jump(left[0].date); }
+    $('#toc').innerHTML = days.map(x => `<button type="button" data-d="${x.date}"><i>${isDone(x.date, i) ? '✓' : ''}</i><span>${esc(part(x, i) || nice(x.date))}</span><small>${esc(nice(x.date))}</small></button>`).join('');
+    items.forEach(a => { const b = a.querySelector('.tick'), on = isDone(a.dataset.d, i); b.className = 'tick' + (on ? ' on' : ''); b.textContent = on ? '✓ تمّت القراءة' : 'وضع علامة: تمّت القراءة'; });
+  };
+  // same ticks as on the day page
+  function toggle(d) {
+    const st = load('zad-' + d), x = days.find(y => y.date === d); st[i] = !st[i];
+    for (let k = 0; k < 3; k++) st[k] = !!st[k];
+    try {
+      localStorage.setItem('zad-' + d, JSON.stringify(st));
+      if (!localStorage.getItem('zad-meta-' + d)) localStorage.setItem('zad-meta-' + d, JSON.stringify(SEC.map((z, k) => [z[0], z[3](part(x, k))])));
+    } catch (e) {}
+    draw();
+  }
+
+  let pin = null;   // after a jump, hold the target in place while texts above it load
+  const align = () => { if (pin) scrollTo(0, pin.getBoundingClientRect().top + scrollY - 10); };
+  const anchors = CSS.supports('overflow-anchor', 'auto');
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, () => { pin = null; }, { passive: true, capture: true }));
+  function start(a) {
+    if (a.dataset.on) return; a.dataset.on = 1;
+    const base = new URL(`days/${a.dataset.d}/`, location.href);
+    fetch(base).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
+      const c = new DOMParser().parseFromString(t, 'text/html').getElementById(s[0]); if (!c) throw 0;
+      c.removeAttribute('id');
+      c.querySelectorAll('[href],[src]').forEach(e => ['href', 'src'].forEach(k => { const v = e.getAttribute(k); if (v && v[0] !== '#') e.setAttribute(k, new URL(v, base).href); }));
+      const above = a.getBoundingClientRect().bottom < 0, old = a.offsetHeight;
+      a.querySelector('.body').replaceChildren(c); a.classList.remove('wait');
+      if (pin) align(); else if (above && !anchors) scrollBy(0, a.offsetHeight - old);
+    }).catch(() => { delete a.dataset.on; a.querySelector('.body').innerHTML = `<p>تعذّر التحميل. <a href="${base.href}">فتح قراءة هذا اليوم</a></p>`; });
+  }
+  function jump(d) { const a = document.getElementById('d' + d); start(a); pin = a; align(); }
+  const near = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { start(e.target); near.unobserve(e.target); } }), { rootMargin: '2000px 0px' });
+  items.forEach(a => near.observe(a));
+  app.addEventListener('click', e => {
+    const t = e.target.closest('.tick'); if (t) { toggle(t.closest('.item').dataset.d); return; }
+    const b = e.target.closest('#toc button'); if (b) jump(b.dataset.d);
+  });
+  draw(); addEventListener('pageshow', draw);
+}
+</script>
+</body>
+</html>
