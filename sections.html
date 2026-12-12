@@ -126,7 +126,7 @@ function section(i, days) {
     }).catch(() => { delete a.dataset.on; a.querySelector('.body').innerHTML = `<p>تعذّر التحميل. <a href="${base.href}">فتح قراءة هذا اليوم</a></p>`; });
   }
   function jump(d) { const a = document.getElementById('d' + d); start(a); pin = a; align(); }
-  const near = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { start(e.target); near.unobserve(e.target); } }), { rootMargin: '2000px 0px' });
+  const near = new IntersectionObserver(E => E.forEach(e => { if (e.isIntersecting) { const k = items.indexOf(e.target); items.slice(Math.max(0, k - 1), k + 4).forEach(start); near.unobserve(e.target); } }), { rootMargin: '2000px 0px' });
   items.forEach(a => near.observe(a));
   app.addEventListener('click', e => {
     const t = e.target.closest('.tick'); if (t) { toggle(t.closest('.item').dataset.d); return; }
